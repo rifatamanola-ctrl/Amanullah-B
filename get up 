@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Security Dashboard</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 0;
+            font-family: monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        #status-display {
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ccc;
+            background-color: #1e1e1e;
+            text-align: center;
+            width: 80%;
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="status-display">System ready...</div>
+
+    <script>
+        let user = { id: "user123", strikeCount: 0, isBanned: false, banExpiry: null };
+
+        function processInput(inputData, type) {
+            if (!checkAccess()) {
+                updateUI("ACCESS DENIED: ACCOUNT BANNED", "#ff0055");
+                return;
+            }
+
+            if (runFilters(inputData)) {
+                updateUI("SUCCESS: " + type + " IS SAFE", "#00ff9d");
+            } else {
+                updateUI("ALERT: THREAT DETECTED", "#ff0055");
+                alert("WARNING: THREAT DETECTED!");
+                handleStrike();
+            }
+        }
+
+        function runFilters(data) {
+            if (!data || data.length < 5) return false;
+            const forbidden = ["malware", "spam", "virus", "phishing", "drop", "select"];
+            return !forbidden.some(word => data.toLowerCase().includes(word));
+        }
+
+        function updateUI(message, color) {
+            const display = document.getElementById("status-display");
+            display.style.border = `2px solid ${color}`;
+            display.style.backgroundColor = (color === "#ff0055") ? "#2d1b1b" : "#1b2d22";
+            display.innerHTML = `<h2 style="color:${color};">${message}</h2>`;
+        }
+
+        function handleStrike() {
+            user.strikeCount++;
+            if (user.strikeCount >= 4) {
+                user.isBanned = true;
+                user.banExpiry = new Date().getTime() + (5 * 24 * 60 * 60 * 1000);
+                updateUI("ACCOUNT BANNED FOR 5 DAYS", "#ff0055");
+            }
+        }
+
+        function checkAccess() {
+            if (user.isBanned && new Date().getTime() < user.banExpiry) return false;
+            return true;
+        }
+    </script>
+</body>
+</html>
